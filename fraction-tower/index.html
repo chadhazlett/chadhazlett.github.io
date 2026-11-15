@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#dff0ff; --sky2:#f6fbff; --ink:#1d2a3a; --muted:#5d6b7c; --card:#fff;
+  --blue:#3d6ff2; --blue2:#c9d8ff; --orange:#ff8a3d; --orange2:#ffd9bf;
+  --green:#1f9d63; --green2:#d6f5e6; --red:#d9483b; --red2:#fde2df; --gold:#f5b700;
+  --line:#d7e0ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky1),var(--sky2) 60%);min-height:100vh;font-size:18px}
+#app{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:.2em 0 .4em}
+h1{font-size:2rem}
+h2{font-size:1.5rem}
+p{line-height:1.5}
+button{font-family:inherit;font-size:1rem;font-weight:700;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 3px 0 #2a50b8;transition:transform .05s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2a50b8}
+button.secondary{background:#fff;color:var(--blue);box-shadow:0 3px 0 var(--blue2);border:2px solid var(--blue2)}
+button.orange{background:var(--orange);box-shadow:0 3px 0 #c9621e}
+button.small{padding:7px 12px;font-size:.85rem;border-radius:10px}
+button.link{background:none;box-shadow:none;color:var(--muted);text-decoration:underline;padding:4px 6px;font-weight:600}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 6px 24px rgba(30,60,110,.08);margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.center{text-align:center}
+
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15;font-weight:800}
+.fr>span{padding:0 .18em}
+.fr .nu{border-bottom:.12em solid currentColor}
+.mx{font-weight:800;margin-left:.1em}
+.prompt{font-size:2.1rem;text-align:center;margin:10px 0 4px;font-family:Fredoka,Nunito,sans-serif}
+.prompt .fr{font-size:1em}
+.sub{text-align:center;color:var(--muted);margin-bottom:12px}
+
+/* answer entry */
+.entry{display:flex;justify-content:center;align-items:center;gap:10px;margin:18px 0 6px}
+.entry input{font-family:Fredoka,Nunito,sans-serif;font-size:1.7rem;width:3.4em;text-align:center;border:3px solid var(--line);border-radius:12px;padding:4px 2px;color:var(--ink);background:#fbfdff}
+.entry input:focus{outline:none;border-color:var(--blue);background:#fff}
+.entry input.whole{width:2.8em;height:3.4em}
+.entry .stack{display:flex;flex-direction:column;align-items:center;gap:6px}
+.entry .bar-line{width:3.8em;height:4px;background:var(--ink);border-radius:2px}
+.entry input::placeholder{font-size:.8rem;color:#a9b5c3;font-family:Nunito,sans-serif}
+.eq{font-size:1.6rem;font-weight:800;color:var(--muted)}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:14px}
+
+/* feedback */
+.fb{border-radius:16px;padding:14px 16px;margin-top:16px;line-height:1.55}
+.fb.good{background:var(--green2);color:#0d5a37}
+.fb.bad{background:var(--red2);color:#8a2a21}
+.fb.hint{background:#fff6d6;color:#6b5000}
+.fb.sol{background:#eef3ff;color:#1d2a5a}
+.fb.nudge{background:#fff0e3;color:#7a3e10}
+.fb .fr{font-size:1.05em}
+.steps{font-size:1.15rem;line-height:2.4}
+.note{font-size:.8rem;color:var(--muted);font-weight:600}
+.vis{margin-top:10px}
+.barrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.barrow .blabel{min-width:3.2em;font-size:1.05rem}
+svg.bar{width:220px;max-width:100%;height:auto}
+svg.bar.sm{width:110px}
+svg.area{width:180px;height:auto}
+
+/* tower */
+.tower{display:flex;flex-direction:column;align-items:center;margin:10px 0 0}
+.spire{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:60px solid #8aa0bd;margin-bottom:-2px}
+.spire.lit{border-bottom-color:var(--gold)}
+.floor{width:100%;max-width:520px;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #c4d2e3;border-bottom:none;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);box-shadow:none;border-radius:0;font-weight:600}
+.floor:active{transform:none;box-shadow:none}
+.floor:first-of-type{border-radius:14px 14px 0 0}
+.floor:last-of-type{border-bottom:3px solid #c4d2e3}
+.floor:hover{background:#f3f8ff}
+.floor.current{background:#fff4ea;border-color:var(--orange)}
+.floor.current + .floor{border-top-color:var(--orange)}
+.floor.done{background:#f2fbf6}
+.floor .num{font-family:Fredoka,sans-serif;font-size:1.3rem;width:1.6em;color:var(--muted)}
+.floor .name{flex:1}
+.floor .name small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
+.windows{display:flex;gap:5px}
+.win{width:20px;height:24px;border-radius:4px;background:#e3eaf3;border:2px solid #c4d2e3}
+.win.on{background:#ffe27a;border-color:var(--gold);box-shadow:0 0 8px rgba(245,183,0,.6)}
+.ground{width:100%;max-width:600px;height:14px;background:#7fb069;border-radius:0 0 10px 10px}
+.you{font-size:.8rem;background:var(--orange);color:#fff;border-radius:8px;padding:2px 7px;margin-left:6px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.levelpill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.9rem;box-shadow:0 2px 8px rgba(30,60,110,.08)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:#dbe3ee}
+.dot.on{background:var(--green)}
+.banner{border-radius:14px;padding:10px 14px;margin-top:12px;font-weight:700}
+.banner.up{background:#fff3c4;color:#6b5000}
+.banner.down{background:#e9f0ff;color:#20407a}
+.review-tag{display:inline-block;background:#efe6ff;color:#5a2ca0;border-radius:8px;padding:2px 8px;font-size:.8rem;font-weight:800;margin-bottom:6px}
+
+details.grown{margin-top:24px}
+details.grown summary{cursor:pointer;font-weight:800;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:800}
+.misslist{font-size:.92rem}
+.misslist li{margin:8px 0}
+.lesson .ex{background:#f5f8fd;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:1.1rem;line-height:2.3}
+.confirm{background:var(--red2);border-radius:12px;padding:10px 12px;margin-top:10px}
+.big{font-size:3rem}
+@media (max-width:520px){
+  .prompt{font-size:1.7rem}
+  .entry input{font-size:1.4rem}
+  body{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== CORE START =====
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function coprimeNum(d,min=1){if(min>d-1)min=1;let a,t=0;do{a=ri(min,d-1);t++;}while(gcd(a,d)!==1&&t<200);return gcd(a,d)===1?a:1;}
+
+// ---------- rendering helpers ----------
+function F(n,d){return `<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;}
+function MX(w,r,d){if(r===0)return `${w}`;if(w===0)return F(r,d);return `<span class="mx">${w}</span>${F(r,d)}`;}
+function asMixed(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return `${n}`;return MX(Math.floor(n/d),n%d,d);}
+function asImproper(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return `${n}`;return F(n,d);}
+function ansHTML(q){const [n,d]=q.ans;if(d===1)return `${n}`;
+  if(q.form==='improper')return F(n,d);
+  if(q.form==='mixed')return asMixed(n,d);
+  if(n>d)return `${F(n,d)} = ${asMixed(n,d)}`;
+  return F(n,d);}
+// shows "= simplified (= mixed)" after an unsimplified result N/D
+function finish(N,D,{mixed=true}={}){let s='';const g=gcd(N,D);const n=N/g,d=D/g;
+  if(g>1){ if(d===1)return ` = <b>${n}</b> <span class="note">(${N} ÷ ${D} = ${n})</span>`;
+    s+=` = ${F(n,d)} <span class="note">(÷ ${g} top and bottom)</span>`; }
+  else if(d===1)return ` = <b>${n}</b>`;
+  if(mixed&&n>d)s+=` = ${MX(Math.floor(n/d),n%d,d)}`;
+  return s;}
+
+const COLORS={a:'#3d6ff2',b:'#ff8a3d',c:'#1f9d63'};
+function bars(n,d,col=COLORS.a,label=''){
+  const count=Math.max(1,Math.ceil(n/d));const W=240,H=30;let rem=n;
+  let out=`<div class="barrow">${label?`<span class="blabel">${label}</span>`:''}`;
+  for(let i=0;i<count;i++){const k=Math.max(0,Math.min(d,rem));rem-=k;
+    let s=`<svg class="bar${count>2?' sm':''}" viewBox="-2 -2 ${W+4} ${H+4}">`;
+    if(d<=30){const sw=W/d;for(let j=0;j<d;j++){s+=`<rect x="${j*sw}" y="0" width="${sw}" height="${H}" fill="${j<k?col:'#fff'}" stroke="#33465e" stroke-width="1.5"/>`;}}
+    else{s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#33465e" stroke-width="1.5"/><rect x="0" y="0" width="${W*k/d}" height="${H}" fill="${col}" stroke="#33465e" stroke-width="1.5"/>`;}
+    s+=`</svg>`;out+=s;}
+  return out+`</div>`;}
+// area model for (a/b) x (c/e)
+function area(a,b,c,e){const S=180;let s=`<svg class="area" viewBox="-2 -2 ${S+4} ${S+4}">`;const cw=S/b,rh=S/e;
+  for(let i=0;i<b;i++)for(let j=0;j<e;j++){const inA=i<a,inC=j<c;
+    const fill=inA&&inC?'#7a4fd6':inA?'#c9d8ff':inC?'#ffd9bf':'#fff';
+    s+=`<rect x="${i*cw}" y="${j*rh}" width="${cw}" height="${rh}" fill="${fill}" stroke="#33465e" stroke-width="1.2"/>`;}
+  s+=`</svg>`;
+  return `<div class="row" style="align-items:center"><div>${s}</div><div style="flex:1;min-width:180px;font-size:.95rem">
+  <span style="background:#c9d8ff;padding:0 6px;border-radius:4px">${a} of ${b} columns</span> = ${F(a,b)}<br>
+  <span style="background:#ffd9bf;padding:0 6px;border-radius:4px">${c} of ${e} rows</span> = ${F(c,e)}<br>
+  <span style="background:#7a4fd6;color:#fff;padding:0 6px;border-radius:4px">${a*c} boxes in both</span> out of ${b*e} total → ${F(a*c,b*e)}</div></div>`;}
+
+// ---------- question generators ----------
+const G={};
+G.simplify=L=>{
+  const k=L===1?pick([2,2,3]):L===2?pick([2,3,4,5]):pick([6,8,9,10,12]);
+  const b=L===1?ri(2,6):L===2?ri(3,8):ri(3,10);
+  const a=coprimeNum(b);const n=a*k,d=b*k;
+  const p=[2,3,5].find(x=>k%x===0);
+  return {prompt:`Simplify ${F(n,d)}`,sub:'Write it in lowest terms.',ans:[a,b],form:'lowest',
+    hint:`Find a number that goes evenly into <b>both</b> ${n} and ${d}. Try 2, 3, 5… Divide the top and the bottom by it. Keep going until nothing else works.`,
+    sol:`<div class="steps">The biggest number that goes into both ${n} and ${d} is <b>${k}</b>.<br>
+      ${F(n,d)} = ${F(`${n} ÷ ${k}`,`${d} ÷ ${k}`)} = ${F(a,b)}</div>
+      ${k!==p?`<div class="note">Or go step by step: divide by ${p} first, then keep simplifying.</div>`:''}`,
+    vis:d<=30?bars(n,d,COLORS.a,F(n,d))+bars(a,b,COLORS.c,F(a,b))+`<div class="note">Same amount, just bigger pieces.</div>`:''};
+};
+G.improper=L=>{
+  let dir=L===1?'toImp':L===2?pick(['toImp','toMix']):pick(['toMix','toMix','toImp']);
+  if(dir==='toImp'){
+    const d=L===1?ri(2,5):ri(3,9),w=L===1?ri(1,3):ri(2,7),r=coprimeNum(d),n=w*d+r;
+    return {prompt:`Write ${MX(w,r,d)} as an improper fraction`,sub:'Use only the top and bottom boxes.',ans:[n,d],form:'improper',
+      hint:`Each whole is ${F(d,d)}. So ${w} whole${w>1?'s':''} = ${w} × ${d} pieces. Then add the ${r} extra piece${r>1?'s':''}.`,
+      sol:`<div class="steps">${w} × ${d} = ${w*d} <span class="note">(pieces in the wholes)</span><br>${w*d} + ${r} = ${n} <span class="note">(add the extra pieces)</span><br>Keep the bottom: <b>${F(n,d)}</b></div>`,
+      vis:n<=40?bars(n,d):''};
+  }
+  if(L<3||Math.random()<0.4){
+    const d=ri(2,8),w=ri(1,5),r=coprimeNum(d),n=w*d+r;
+    return {prompt:`Write ${F(n,d)} as a mixed number`,sub:'Whole number in the big box, fraction on the right.',ans:[n,d],form:'mixed',
+      hint:`How many times does ${d} go into ${n}? That's the number of wholes. Whatever is left over stays on top of ${d}.`,
+      sol:`<div class="steps">${n} ÷ ${d} = ${w} remainder ${r}<br>${w} whole${w>1?'s':''} and ${r} left over → <b>${MX(w,r,d)}</b></div>`,
+      vis:n<=40?bars(n,d):''};
+  }
+  if(Math.random()<0.6){
+    const b=ri(2,5),w=ri(1,4),r=coprimeNum(b),k=pick([2,3]);const n=(w*b+r)*k,d=b*k;
+    return {prompt:`Write ${F(n,d)} as a mixed number`,sub:'Make sure the fraction part is in lowest terms.',ans:[w*b+r,b],form:'mixed',
+      hint:`How many times does ${d} go into ${n}? That's the wholes. Then check whether the leftover fraction can be simplified.`,
+      sol:`<div class="steps">${n} ÷ ${d} = ${w} remainder ${r*k} → ${MX(w,r*k,d)}<br>Simplify the fraction part: ${F(r*k,d)} = ${F(r,b)} <span class="note">(÷ ${k})</span><br><b>${MX(w,r,b)}</b></div>`,
+      vis:n<=40?bars(n,d):''};
+  }
+  const d=ri(2,8),w=ri(2,9),n=w*d;
+  return {prompt:`Write ${F(n,d)} as a mixed number`,sub:'Careful — look at what\'s left over!',ans:[w,1],form:'mixed',
+    hint:`How many times does ${d} go into ${n}? Is anything left over?`,
+    sol:`<div class="steps">${n} ÷ ${d} = ${w} with nothing left over.<br>So it's just <b>${w}</b> wholes.</div>`,
+    vis:n<=40?bars(n,d):''};
+};
+G.mulWhole=L=>{
+  if(L===1){const d=ri(2,5),m=ri(2,5),w=d*m;
+    return {prompt:`${F(1,d)} × ${w}`,sub:`(that means ${F(1,d)} of ${w})`,ans:[m,1],form:'lowest',
+      hint:`${F(1,d)} of ${w} means: split ${w} into ${d} equal groups. How many are in each group?`,
+      sol:`<div class="steps">${w} ÷ ${d} = <b>${m}</b><br><span class="note">Same thing: ${F(1,d)} × ${w} = ${F(w,d)} = ${m}</span></div>`,
+      vis:bars(w,d,COLORS.a,`${w} × ${F(1,d)}`)};}
+  let d,a,w;
+  if(L===2){d=ri(3,6);a=coprimeNum(d,2);w=Math.random()<0.5?d*ri(1,3):(()=>{let x;do{x=ri(2,7);}while(x%d===0);return x;})();}
+  else{d=pick([4,6,8,9,10]);a=coprimeNum(d,2);do{w=ri(2,12);}while(!(gcd(w,d)>1&&w%d!==0));}
+  const N=a*w,first=Math.random()<0.5;
+  const g=gcd(N,d);
+  return {prompt:first?`${F(a,d)} × ${w}`:`${w} × ${F(a,d)}`,sub:'Simplify your answer.',ans:[N/g,d/g],form:'lowest',
+    hint:`You're making ${w} groups of ${F(a,d)}. Multiply the top by ${w}; the bottom stays ${d}. Then simplify.`,
+    sol:`<div class="steps">${F(a,d)} × ${w} = ${F(`${a} × ${w}`,d)} = ${F(N,d)}${finish(N,d)}</div>`,
+    vis:N<=48?bars(N,d,COLORS.a,`${w} × ${F(a,d)}`):''};
+};
+G.mulFrac=L=>{
+  let a,b,c,e,t=0;
+  if(L===1){do{b=ri(2,6);e=ri(2,6);a=coprimeNum(b);c=coprimeNum(e);t++;}while(gcd(a*c,b*e)!==1&&t<500);}
+  else if(L===2){do{b=ri(2,8);e=ri(2,8);a=coprimeNum(b);c=coprimeNum(e);t++;}while(gcd(a*c,b*e)===1&&t<500);}
+  if(L<3){const N=a*c,D=b*e;const g=gcd(N,D);
+    return {prompt:`${F(a,b)} × ${F(c,e)}`,sub:L===2?'Simplify your answer.':'',ans:[N/g,D/g],form:'lowest',
+      hint:`Multiply the tops together and the bottoms together.${L===2?' Then simplify.':''}`,
+      sol:`<div class="steps">${F(a,b)} × ${F(c,e)} = ${F(`${a} × ${c}`,`${b} × ${e}`)} = ${F(N,D)}${finish(N,D)}</div>${L===2?`<div class="note">Shortcut: you can simplify before multiplying if a top and a bottom share a factor.</div>`:''}`,
+      vis:area(a,b,c,e)};}
+  const w=ri(1,3);b=ri(2,5);const r=coprimeNum(b);e=ri(2,6);c=coprimeNum(e);
+  const top=w*b+r,N=top*c,D=b*e,g=gcd(N,D);const swap=Math.random()<0.5;
+  return {prompt:swap?`${F(c,e)} × ${MX(w,r,b)}`:`${MX(w,r,b)} × ${F(c,e)}`,sub:'Simplify your answer.',ans:[N/g,D/g],form:'lowest',
+    hint:`First turn ${MX(w,r,b)} into an improper fraction. Then multiply tops together and bottoms together.`,
+    sol:`<div class="steps">${MX(w,r,b)} = ${F(top,b)} <span class="note">(${w} × ${b} + ${r} = ${top})</span><br>${F(top,b)} × ${F(c,e)} = ${F(`${top} × ${c}`,`${b} × ${e}`)} = ${F(N,D)}${finish(N,D)}</div>`,
+    vis:''};
+};
+G.divide=L=>{
+  if(L===1){const b=ri(2,6),a=coprimeNum(b),w=ri(2,5),D=b*w,g=gcd(a,D);
+    return {prompt:`${F(a,b)} ÷ ${w}`,sub:'Simplify your answer.',ans:[a/g,D/g],form:'lowest',
+      hint:`Splitting ${F(a,b)} into ${w} equal parts makes the pieces ${w} times smaller. Or: dividing by ${w} is the same as multiplying by ${F(1,w)}.`,
+      sol:`<div class="steps">${F(a,b)} ÷ ${w} = ${F(a,b)} × ${F(1,w)} = ${F(a,`${b} × ${w}`)} = ${F(a,D)}${finish(a,D)}</div>`,
+      vis:''};}
+  if(L===2){const v=pick(['wholeUnit','sameDen','unit']);
+    if(v==='wholeUnit'){const w=ri(2,6),d=ri(2,6);
+      return {prompt:`${w} ÷ ${F(1,d)}`,sub:`(How many ${F(1,d)}s fit into ${w}?)`,ans:[w*d,1],form:'lowest',
+        hint:`How many ${F(1,d)} pieces fit into one whole? Now how many fit into ${w} wholes?`,
+        sol:`<div class="steps">Each whole holds ${d} pieces of ${F(1,d)}.<br>${w} wholes hold ${w} × ${d} = <b>${w*d}</b><br><span class="note">Flip-and-multiply gives the same: ${w} × ${F(d,1)} = ${w*d}</span></div>`,
+        vis:bars(w*d,d,COLORS.a,`${w} wholes`)};}
+    if(v==='sameDen'){const b=ri(3,9);let a,c;do{a=ri(1,b-1);c=ri(1,b-1);}while(a===c||gcd(a,b)!==1||gcd(c,b)!==1);
+      const g=gcd(a,c);
+      return {prompt:`${F(a,b)} ÷ ${F(c,b)}`,sub:'Simplify your answer.',ans:[a/g,c/g],form:'lowest',
+        hint:`The pieces are the same size (${F(1,b)}s). How many groups of ${c} pieces fit into ${a} pieces?`,
+        sol:`<div class="steps">${a} pieces ÷ ${c} pieces = ${F(a,c)}${finish(a,c)}<br><span class="note">Keep-change-flip: ${F(a,b)} × ${F(b,c)} = ${F(a*b,b*c)} — same answer.</span></div>`,
+        vis:bars(a,b,COLORS.a,F(a,b))+bars(c,b,COLORS.b,F(c,b))};}
+    const b=ri(2,5),a=coprimeNum(b),k=pick([2,3]);
+    return {prompt:`${F(a,b)} ÷ ${F(1,b*k)}`,sub:`(How many ${F(1,b*k)}s fit into ${F(a,b)}?)`,ans:[a*k,1],form:'lowest',
+      hint:`Keep the first fraction, change ÷ to ×, and flip the second one upside down. Then multiply.`,
+      sol:`<div class="steps">${F(a,b)} ÷ ${F(1,b*k)} = ${F(a,b)} × ${F(b*k,1)} = ${F(a*b*k,b)}${finish(a*b*k,b)}</div>`,
+      vis:bars(a*k,b*k,COLORS.a,`${F(a,b)} = ${F(a*k,b*k)}`)};
+  }
+  let a,b,c,e;do{b=ri(2,9);e=ri(2,9);a=coprimeNum(b);c=coprimeNum(e);}while(a*e===b*c);
+  const mixed=Math.random()<0.35;let top=a,pre='',promptFirst=F(a,b);
+  if(mixed){const w=ri(1,3);b=ri(2,5);const r=coprimeNum(b);top=w*b+r;promptFirst=MX(w,r,b);pre=`${MX(w,r,b)} = ${F(top,b)} <span class="note">(${w} × ${b} + ${r})</span><br>`;}
+  const N=top*e,D=b*c,g=gcd(N,D);
+  return {prompt:`${promptFirst} ÷ ${F(c,e)}`,sub:'Simplify your answer.',ans:[N/g,D/g],form:'lowest',
+    hint:`${mixed?'First change the mixed number to an improper fraction. Then ':''}Keep the first fraction, change ÷ to ×, flip the second fraction upside down, and multiply.`,
+    sol:`<div class="steps">${pre}${F(top,b)} ÷ ${F(c,e)} = ${F(top,b)} × ${F(e,c)} = ${F(`${top} × ${e}`,`${b} × ${c}`)} = ${F(N,D)}${finish(N,D)}</div>`,
+    vis:''};
+};
+G.addSame=L=>{
+  const op=pick(['+','−']);
+  if(L<3){let d,a,c,res,t=0;
+    do{d=L===1?ri(3,10):ri(3,12);a=ri(1,d-1);c=ri(1,d-1);res=op==='+'?a+c:a-c;t++;}
+    while(t<500&&(res<=0||(L===1&&(res>=d||gcd(res,d)!==1))||(L===2&&gcd(res,d)===1&&res<d&&Math.random()<0.7)));
+    const g=gcd(res,d);
+    return {prompt:`${F(a,d)} ${op} ${F(c,d)}`,sub:L===2?'Simplify your answer.':'',ans:[res/g,d/g],form:'lowest',
+      hint:`The bottoms are the same, so the pieces are the same size. Just ${op==='+'?'add':'subtract'} the tops and keep the bottom (${d}). Don't ${op==='+'?'add':'subtract'} the bottoms!`,
+      sol:`<div class="steps">${F(a,d)} ${op} ${F(c,d)} = ${F(`${a} ${op} ${c}`,d)} = ${F(res,d)}${finish(res,d)}</div>`,
+      vis:bars(a,d,COLORS.a,F(a,d))+bars(c,d,COLORS.b,F(c,d))+bars(res,d,COLORS.c,'=')};}
+  const d=ri(3,8);
+  if(op==='+'){let w1=ri(1,4),w2=ri(1,4),r1,r2;do{r1=coprimeNum(d);r2=coprimeNum(d);}while(r1+r2<d&&Math.random()<0.75);
+    const N=(w1*d+r1)+(w2*d+r2),g=gcd(N,d);const fs=r1+r2;
+    return {prompt:`${MX(w1,r1,d)} + ${MX(w2,r2,d)}`,sub:'Give your answer as a mixed number.',ans:[N/g,d/g],form:'lowest',
+      hint:`Add the whole numbers. Then add the fractions. If the fractions make one whole or more, carry it over to the wholes.`,
+      sol:`<div class="steps">Wholes: ${w1} + ${w2} = ${w1+w2}<br>Fractions: ${F(r1,d)} + ${F(r2,d)} = ${F(fs,d)}${fs>=d?` = ${MX(1,fs-d,d)} <span class="note">(carry 1 whole)</span>`:''}<br>Together: <b>${asMixed(N,d)}</b></div>`,
+      vis:''};}
+  let w1=ri(2,6),w2=ri(1,w1-1),r1,r2;do{r1=ri(1,d-1);r2=ri(1,d-1);}while(!(r1<r2&&gcd(r1,d)===1&&gcd(r2,d)===1)&&!(d===4&&r1===1&&r2===3));
+  if(!(r1<r2)){r1=1;r2=d-1;}
+  const N=(w1*d+r1)-(w2*d+r2),g=gcd(N,d);
+  return {prompt:`${MX(w1,r1,d)} − ${MX(w2,r2,d)}`,sub:'Give your answer as a mixed number.',ans:[N/g,d/g],form:'lowest',
+    hint:`${F(r1,d)} is smaller than ${F(r2,d)}, so you need to borrow: turn 1 of the ${w1} wholes into ${F(d,d)} and add it to ${F(r1,d)}.`,
+    sol:`<div class="steps">Borrow: ${MX(w1,r1,d)} = ${MX(w1-1,d+r1,d)} <span class="note">(1 whole = ${F(d,d)})</span><br>Wholes: ${w1-1} − ${w2} = ${w1-1-w2}<br>Fractions: ${F(d+r1,d)} − ${F(r2,d)} = ${F(d+r1-r2,d)}<br>Together: <b>${asMixed(N,d)}</b></div>`,
+    vis:''};
+};
+G.addDiff=L=>{
+  const op=pick(['+','−']);let a,b,c,e,t=0;
+  do{t++;
+    if(L===1){b=ri(2,5);e=b*pick([2,3]);if(Math.random()<0.5)[b,e]=[e,b];}
+    else if(L===2){do{b=ri(2,7);e=ri(2,7);}while(b===e||gcd(b,e)!==1);}
+    else{[b,e]=pick([[4,6],[6,8],[6,9],[4,10],[10,12],[6,10],[8,12],[9,12],[6,4],[8,6],[12,8],[10,4]]);}
+    a=coprimeNum(b);c=coprimeNum(e);
+  }while(t<500&&(op==='−'?a*e<=c*b:false));
+  const Lc=lcm(b,e),A=a*Lc/b,C=c*Lc/e,res=op==='+'?A+C:A-C,g=gcd(res,Lc);
+  const rw=(x,y,X)=>Lc/y===1?`${F(x,y)} stays ${F(x,y)}`:`${F(x,y)} = ${F(`${x} × ${Lc/y}`,`${y} × ${Lc/y}`)} = ${F(X,Lc)}`;
+  return {prompt:`${F(a,b)} ${op} ${F(c,e)}`,sub:'Simplify your answer.',ans:[res/g,Lc/g],form:'lowest',
+    hint:`You can only ${op==='+'?'add':'subtract'} pieces that are the same size. Find a bottom number that both ${b} and ${e} go into${L===3?` (try something smaller than ${b} × ${e} = ${b*e})`:''}. Rewrite both fractions with that bottom, then ${op==='+'?'add':'subtract'} the tops.`,
+    sol:`<div class="steps">Both ${b} and ${e} go into <b>${Lc}</b>.<br>${rw(a,b,A)}<br>${rw(c,e,C)}<br>${F(A,Lc)} ${op} ${F(C,Lc)} = ${F(res,Lc)}${finish(res,Lc)}</div>`,
+    vis:(Lc<=30?bars(a,b,COLORS.a,F(a,b))+bars(c,e,COLORS.b,F(c,e))+`<div class="note">Cut into ${Lc}ths so the pieces match:</div>`+bars(A,Lc,COLORS.a,F(A,Lc))+bars(C,Lc,COLORS.b,F(C,Lc)):'')};
+};
+
+// ---------- answer checking ----------
+function parseAns(ws,ns,ds){ws=ws.trim();ns=ns.trim();ds=ds.trim();
+  if(!ws&&!ns&&!ds)return {err:'Type an answer first.'};
+  for(const s of [ws,ns,ds])if(s&&!/^\d+$/.test(s))return {err:'Use whole numbers only in each box.'};
+  if(ns&&!ds)return {err:'Fill in the bottom number too.'};
+  if(ds&&!ns)return {err:'Fill in the top number too.'};
+  let W=ws?parseInt(ws,10):0,N=ns?parseInt(ns,10):0,D=ds?parseInt(ds,10):1;
+  let hasWhole=!!ws,hasFrac=!!ns;
+  if(hasFrac&&D===0)return {err:"The bottom number can't be 0."};
+  if(hasFrac&&D===1){W+=N;N=0;hasFrac=false;hasWhole=true;}
+  return {W,N,D,hasWhole,hasFrac,text:`${ws}${ws&&ns?' ':''}${ns?ns+'/'+ds:''}`};}
+function check(q,p){
+  const num=p.W*p.D+(p.hasFrac?p.N:0),den=p.D;
+  const [an,ad]=q.ans;
+  if(num*ad!==an*den)return {ok:false};
+  if(p.hasFrac&&p.N===0)return {ok:false,almost:'Right amount! Just write the whole number by itself.'};
+  if(p.hasFrac&&gcd(p.N,p.D)>1)return {ok:false,almost:`That's the right amount — but it can be simplified. Both ${p.N} and ${p.D} can be divided by ${gcd(p.N,p.D)}. Try again!`};
+  if(p.hasWhole&&p.hasFrac&&p.N>=p.D)return {ok:false,almost:'Right amount! But in a mixed number the fraction part should be less than 1. Carry the extra into the whole number.'};
+  if(q.form==='improper'&&p.hasWhole)return {ok:false,almost:'Right amount! But this one wants an improper fraction — no whole number. Use only the top and bottom boxes.'};
+  if(q.form==='mixed'&&!p.hasWhole&&p.hasFrac&&p.N>p.D)return {ok:false,almost:'Right amount! Now write it as a mixed number: a whole number plus a fraction.'};
+  let note='';
+  if(q.form==='lowest'&&p.hasFrac&&!p.hasWhole&&p.N>p.D)note=`(Also written as ${asMixed(p.N,p.D)}.)`;
+  if(q.form==='lowest'&&p.hasWhole&&p.hasFrac)note=`(Also written as ${F(num,den)}.)`;
+  return {ok:true,note};
+}
+// ===== CORE END =====
+
+// ---------- app state ----------
+const SKILLS=[
+  {id:'simplify',name:'Simplifying',desc:'Lowest terms'},
+  {id:'improper',name:'Improper & mixed',desc:'7/4 ⇄ 1 3/4'},
+  {id:'mulWhole',name:'Fraction × whole number',desc:'3 × 2/5, ⅓ of 12'},
+  {id:'mulFrac',name:'Fraction × fraction',desc:'2/3 × 3/4'},
+  {id:'divide',name:'Dividing fractions',desc:'Keep, change, flip'},
+  {id:'addSame',name:'Add & subtract: same bottoms',desc:'2/7 + 3/7'},
+  {id:'addDiff',name:'Add & subtract: different bottoms',desc:'1/2 + 1/3'},
+];
+const NAME='Ronin';
+const KEY='fraction-tower-v1';
+function fresh(){const s={placed:false,skills:{},misses:[],answered:0};SKILLS.forEach(k=>s.skills[k.id]={level:1,streak:0,miss:0,mastered:false,tries:0,firstOK:0,lesson:false,placement:''});return s;}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.skills)return s;}}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let S=load()||fresh();
+
+const app=document.getElementById('app');
+let mode=null;      // 'place' | 'practice'
+let cur=null;       // current skill id
+let q=null;         // current question
+let attempt=1;
+let awaitingNext=false;
+let lastPrompt='';
+let P=null;         // placement state
+let banner='';
+
+function skillName(id){return SKILLS.find(s=>s.id===id).name;}
+function nextUnit(){const s=SKILLS.find(k=>!S.skills[k.id].mastered);return s?s.id:null;}
+function windowsLit(st){return st.mastered?3:st.level-1;}
+
+// ---------- tower / home ----------
+function renderHome(){
+  mode=null;awaitingNext=false;
+  const nu=nextUnit();const allDone=!nu;
+  let floors='';
+  for(let i=SKILLS.length-1;i>=0;i--){const k=SKILLS[i],st=S.skills[k.id],lit=windowsLit(st);
+    floors+=`<button class="floor ${st.mastered?'done':''} ${k.id===nu&&S.placed?'current':''}" data-unit="${k.id}">
+      <span class="num">${i+1}</span>
+      <span class="name">${k.name}${k.id===nu&&S.placed?'<span class="you">you are here</span>':''}<small>${k.desc}</small></span>
+      <span class="windows">${[0,1,2].map(j=>`<span class="win ${j<lit?'on':''}"></span>`).join('')}</span>
+    </button>`;}
+  app.innerHTML=`
+    <h1>Hi ${NAME}! Welcome to Fraction Tower</h1>
+    <p class="muted">Each floor is a fraction skill. Light up all 3 windows on a floor to finish it. Can you reach the top?</p>
+    <div class="card center">
+      ${!S.placed?`<p><b>First, a quick check</b> to see which floors you can already do. No hints, no worries — just try your best.</p>
+        <div class="row" style="justify-content:center"><button class="orange" id="startPlace">Start the check</button><button class="secondary" id="skipPlace">Skip — start at floor 1</button></div>`
+      :allDone?`<div class="big">🏆</div><h2>You reached the top!</h2><p>Every floor is lit. The Fraction Tower is now officially taller than the Burj Khalifa. Tap any floor to keep your skills sharp.</p>`
+      :`<button class="orange" id="go">Keep climbing → ${skillName(nu)}</button>`}
+    </div>
+    <div class="tower"><div class="spire ${allDone?'lit':''}"></div>${floors}<div class="ground"></div></div>
+    ${grownUp()}`;
+  app.querySelectorAll('.floor').forEach(b=>b.onclick=()=>{if(!S.placed){S.placed=true;save();}startUnit(b.dataset.unit);});
+  const sp=document.getElementById('startPlace');if(sp)sp.onclick=startPlacement;
+  const sk=document.getElementById('skipPlace');if(sk)sk.onclick=()=>{S.placed=true;save();startUnit(SKILLS[0].id);};
+  const go=document.getElementById('go');if(go)go.onclick=()=>startUnit(nu);
+  const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{document.getElementById('confirmBox').style.display='block';};
+  const ry=document.getElementById('resetYes');if(ry)ry.onclick=()=>{S=fresh();save();renderHome();};
+  const rn=document.getElementById('resetNo');if(rn)rn.onclick=()=>{document.getElementById('confirmBox').style.display='none';};
+}
+function grownUp(){
+  const rows=SKILLS.map((k,i)=>{const st=S.skills[k.id];
+    const acc=st.tries?Math.round(100*st.firstOK/st.tries)+'%':'—';
+    const status=st.mastered?'✅ done':`level ${st.level} of 3`;
+    return `<tr><td>${i+1}. ${k.name}</td><td>${status}</td><td>${st.placement||'—'}</td><td>${st.tries}</td><td>${acc}</td></tr>`;}).join('');
+  const misses=S.misses.slice().reverse().map(m=>`<li><b>${skillName(m.skill)}</b>: ${m.prompt} &nbsp;→ answered <code>${m.given}</code>, correct ${m.correct}</li>`).join('');
+  return `<details class="grown"><summary>Grown-up view</summary><div class="card">
+    <table><tr><th>Floor</th><th>Status</th><th>Placement check</th><th>Questions</th><th>Right first try</th></tr>${rows}</table>
+    <h3 style="margin-top:18px">Recent misses</h3>
+    ${misses?`<ul class="misslist">${misses}</ul>`:'<p class="muted">None yet.</p>'}
+    <p class="note">How it adapts: 3 right in a row (first try) moves up a level; 2 misses in a row (even after the hint) drops back a level. Finished floors come back as surprise review questions about 1 in 5 times; missing one re-opens that floor. Progress is saved in this browser on this device only.</p>
+    <button class="small secondary" id="reset">Reset all progress</button>
+    <div class="confirm" id="confirmBox" style="display:none">Erase all progress and start over? <button class="small" id="resetYes" style="background:var(--red);box-shadow:none">Yes, reset</button> <button class="small secondary" id="resetNo">Cancel</button></div>
+  </div></details>`;
+}
+
+// ---------- placement ----------
+function startPlacement(){P={i:0,stage:2,fails:0,n:0};nextPlacement();}
+function nextPlacement(){
+  if(P.i>=SKILLS.length||P.fails>=2){
+    for(let j=P.i;j<SKILLS.length;j++){const st=S.skills[SKILLS[j].id];st.level=1;st.placement='not reached';}
+    S.placed=true;save();return renderPlacementDone();}
+  mode='place';cur=SKILLS[P.i].id;P.n++;
+  q=newQ(cur,P.stage);attempt=1;renderQuestion();
+}
+function placementResult(ok){
+  const st=S.skills[cur];
+  if(ok){ if(P.stage===2){P.stage=3;P.fails=0;} else {st.mastered=true;st.level=3;st.placement='passed both';P.i++;P.stage=2;} }
+  else{ if(P.stage===2){st.level=1;st.placement='missed first';P.fails++;} else {st.level=2;st.placement='passed 1 of 2';} P.i++;P.stage=2; }
+  save();
+}
+function renderPlacementDone(){
+  const nu=nextUnit();
+  const list=SKILLS.map((k,i)=>{const st=S.skills[k.id];return `<tr><td>${i+1}. ${k.name}</td><td>${st.mastered?'✅ Already got it!':st.level===2?'Almost — starting at level 2':'Let\'s practice this'}</td></tr>`;}).join('');
+  app.innerHTML=`<div class="card"><h2>Check finished — nice work!</h2>
+    <p>Here's where you'll start:</p><table>${list}</table>
+    <div class="actions">${nu?`<button class="orange" id="go">Start climbing → ${skillName(nu)}</button>`:`<button class="orange" id="home">See the tower</button>`}</div></div>`;
+  const g=document.getElementById('go');if(g)g.onclick=()=>startUnit(nu);
+  const h=document.getElementById('home');if(h)h.onclick=renderHome;
+}
+
+// ---------- practice ----------
+const LESSONS={
+  simplify:()=>`<p><b>Simplifying</b> means writing the <i>same amount</i> using bigger pieces. Divide the top and the bottom by the same number.</p>
+    <div class="ex">${F(6,8)} = ${F('6 ÷ 2','8 ÷ 2')} = ${F(3,4)}</div>${bars(6,8,COLORS.a,F(6,8))}${bars(3,4,COLORS.c,F(3,4))}
+    <p>A fraction is in <b>lowest terms</b> when no number (except 1) goes into both the top and bottom. Dividing by the <i>biggest</i> number that fits gets you there in one step — but smaller steps work too.</p>`,
+  improper:()=>`<p>An <b>improper fraction</b> has a top that's bigger than the bottom, like ${F(7,4)}. That's more than one whole!</p>${bars(7,4)}
+    <p>A <b>mixed number</b> writes the same amount as wholes plus a fraction: ${F(7,4)} = ${MX(1,3,4)}.</p>
+    <div class="ex"><b>Mixed → improper:</b> whole × bottom, then add the top. &nbsp;${MX(2,1,3)} → 2 × 3 + 1 = 7 → ${F(7,3)}<br>
+    <b>Improper → mixed:</b> divide. &nbsp;${F(11,4)} → 11 ÷ 4 = 2 remainder 3 → ${MX(2,3,4)}</div>`,
+  mulWhole:()=>`<p><b>3 × ${F(2,5)}</b> means three groups of ${F(2,5)}: &nbsp;${F(2,5)} + ${F(2,5)} + ${F(2,5)} = ${F(6,5)}.</p>${bars(6,5)}
+    <div class="ex">Multiply the <b>top</b> by the whole number. The bottom stays the same.<br>3 × ${F(2,5)} = ${F('3 × 2',5)} = ${F(6,5)} = ${MX(1,1,5)}</div>
+    <p>And ${F(1,3)} × 12 is the same as "${F(1,3)} <b>of</b> 12" — split 12 into 3 groups: 4.</p>`,
+  mulFrac:()=>`<p><b>Multiply the tops, multiply the bottoms.</b> ${F(2,3)} × ${F(3,4)} means "${F(2,3)} of ${F(3,4)}".</p>${area(2,3,3,4)}
+    <div class="ex">${F(2,3)} × ${F(3,4)} = ${F('2 × 3','3 × 4')} = ${F(6,12)} = ${F(1,2)}</div>
+    <p>Got a mixed number? Change it to an improper fraction first.</p>`,
+  divide:()=>`<p>Dividing asks <b>"how many of these fit?"</b> &nbsp;3 ÷ ${F(1,4)} = 12, because each whole holds 4 quarters.</p>${bars(12,4,COLORS.a,'3 wholes')}
+    <p>The shortcut is <b>Keep, Change, Flip</b>: keep the first fraction, change ÷ to ×, flip the second fraction upside down.</p>
+    <div class="ex">${F(2,3)} ÷ ${F(4,5)} = ${F(2,3)} × ${F(5,4)} = ${F(10,12)} = ${F(5,6)}</div>
+    <p>Dividing by a whole number? It's the same as multiplying by 1 over it: ${F(1,2)} ÷ 3 = ${F(1,2)} × ${F(1,3)} = ${F(1,6)}.</p>`,
+  addSame:()=>`<p>When the bottoms match, the pieces are the same size. <b>Add or subtract the tops; keep the bottom.</b></p>
+    <div class="ex">${F(2,7)} + ${F(3,7)} = ${F(5,7)} &nbsp;&nbsp; <span class="note">(not ${F(5,14)}!)</span></div>${bars(2,7,COLORS.a,F(2,7))}${bars(3,7,COLORS.b,F(3,7))}${bars(5,7,COLORS.c,'=')}
+    <p>With mixed numbers, do the wholes and the fractions separately. Carry a whole if the fractions add up past 1; borrow a whole if you need more to subtract.</p>`,
+  addDiff:()=>`<p>Different bottoms mean <b>different-size pieces</b>, so you can't add them yet. First cut them into the same size.</p>
+    <div class="ex">${F(1,2)} + ${F(1,3)} → both 2 and 3 go into 6 → ${F(3,6)} + ${F(2,6)} = ${F(5,6)}</div>
+    ${bars(1,2,COLORS.a,F(1,2))}${bars(1,3,COLORS.b,F(1,3))}<div class="note">Cut into 6ths:</div>${bars(3,6,COLORS.a,F(3,6))}${bars(2,6,COLORS.b,F(2,6))}
+    <p>Tip: multiplying the two bottoms always works, but a smaller number that both go into keeps things simpler.</p>`,
+};
+function startUnit(id){cur=id;const st=S.skills[id];
+  if(!st.lesson&&!st.mastered)return renderLesson(id);
+  mode='practice';nextQ();}
+function renderLesson(id){
+  mode=null;awaitingNext=false;
+  app.innerHTML=`<div class="topbar"><button class="link" id="home">← Tower</button></div>
+    <div class="card lesson"><h2>${skillName(id)}</h2>${LESSONS[id]()}
+    <div class="actions"><button class="orange" id="go">Let's practice!</button></div></div>`;
+  document.getElementById('home').onclick=renderHome;
+  document.getElementById('go').onclick=()=>{S.skills[id].lesson=true;save();mode='practice';nextQ();};
+}
+function newQ(id,level){let x,t=0;do{x=G[id](level);t++;}while(x.prompt===lastPrompt&&t<8);lastPrompt=x.prompt;x.skill=id;x.level=level;return x;}
+function nextQ(){
+  banner=banner||'';
+  const done=SKILLS.filter(k=>S.skills[k.id].mastered&&k.id!==cur).map(k=>k.id);
+  if(done.length&&!S.skills[cur].mastered&&Math.random()<0.2){q=newQ(pick(done),3);q.review=true;}
+  else{const st=S.skills[cur];q=newQ(cur,st.mastered?3:st.level);}
+  attempt=1;renderQuestion();
+}
+function renderQuestion(){
+  awaitingNext=false;
+  const st=S.skills[cur];
+  let top;
+  if(mode==='place'){top=`<div class="topbar"><button class="link" id="home">← Tower</button><span class="levelpill">Placement check · question ${P.n}</span></div>`;}
+  else{top=`<div class="topbar"><button class="link" id="home">← Tower</button>
+      <span class="levelpill">${skillName(cur)} · ${st.mastered?'finished ✅':`level ${st.level} of 3 <span class="dots">${[0,1,2].map(j=>`<span class="dot ${j<st.streak?'on':''}"></span>`).join('')}</span>`}</span></div>`;}
+  app.innerHTML=`${top}${banner?`<div class="banner ${banner.cls}">${banner.text}</div>`:''}
+    <div class="card">${q.review?`<span class="review-tag">Quick review: ${skillName(q.skill)}</span>`:''}
+      <div class="prompt">${q.prompt} ${/×|÷|\+|−/.test(q.prompt)?'= ?':''}</div>
+      ${q.sub?`<div class="sub">${q.sub}</div>`:''}
+      <form id="f" autocomplete="off">
+        <div class="entry">
+          <input class="whole" id="w" inputmode="numeric" placeholder="whole" aria-label="whole number">
+          <div class="stack"><input id="n" inputmode="numeric" placeholder="top" aria-label="numerator"><div class="bar-line"></div><input id="d" inputmode="numeric" placeholder="bottom" aria-label="denominator"></div>
+        </div>
+        <div class="actions" id="btns"><button type="submit" class="orange">Check</button></div>
+      </form>
+      <div id="fb"></div>
+    </div>`;
+  banner='';
+  document.getElementById('home').onclick=renderHome;
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();submit();};
+  const firstBox=(q.form==='mixed'||q.ans[1]===1)?'w':'n';
+  if(q.form==='improper')document.getElementById('w').style.visibility='hidden';
+  setTimeout(()=>{const el=document.getElementById(firstBox);if(el)el.focus();},30);
+}
+function fbSet(html){document.getElementById('fb').innerHTML=html;}
+function lockInputs(){['w','n','d'].forEach(i=>{const e=document.getElementById(i);if(e)e.disabled=true;});}
+function showNext(label='Next →'){awaitingNext=true;document.getElementById('btns').innerHTML=`<button type="button" class="orange" id="next">${label}</button>`;
+  const b=document.getElementById('next');b.onclick=advance;setTimeout(()=>b.focus(),30);}
+function advance(){if(!awaitingNext)return;awaitingNext=false;
+  if(mode==='place')return nextPlacement();
+  if(pendingCelebrate){const id=pendingCelebrate;pendingCelebrate=null;return renderCelebrate(id);}
+  nextQ();}
+let pendingCelebrate=null;
+const CHEERS=['Nice!','Yes!','Exactly right!','You got it!','Awesome!','Perfect!','Great thinking!'];
+function submit(){
+  if(awaitingNext)return advance();
+  const p=parseAns(document.getElementById('w').value,document.getElementById('n').value,document.getElementById('d').value);
+  if(p.err){fbSet(`<div class="fb nudge">${p.err}</div>`);return;}
+  const r=check(q,p);
+  if(r.almost){fbSet(`<div class="fb nudge">${r.almost}</div>`);return;}
+  if(mode==='place'){
+    if(r.ok){fbSet(`<div class="fb good"><b>${pick(CHEERS)}</b> ${r.note||''}</div>`);placementResult(true);}
+    else{fbSet(`<div class="fb sol">The answer is <b>${ansHTML(q)}</b>. No problem — we'll practice this one!</div>`);placementResult(false);}
+    lockInputs();showNext();return;}
+  if(r.ok){
+    fbSet(`<div class="fb good"><b>${pick(CHEERS)}</b> ${attempt>1?'You used the hint well.':''} ${r.note||''}</div>`);
+    record(attempt===1?'first':'hinted',p);lockInputs();showNext();return;}
+  if(attempt===1){attempt=2;
+    fbSet(`<div class="fb hint"><b>Not quite — here's a hint:</b><br>${q.hint}${q.vis?`<div class="vis">${q.vis}</div>`:''}</div>`);
+    const d=document.getElementById('d'),n=document.getElementById('n'),w=document.getElementById('w');[w,n,d].forEach(x=>x.value='');
+    setTimeout(()=>document.getElementById((q.form==='mixed'||q.ans[1]===1)?'w':'n').focus(),30);return;}
+  fbSet(`<div class="fb sol"><b>Here's how it works:</b>${q.sol}${q.vis?`<div class="vis">${q.vis}</div>`:''}<div style="margin-top:6px">Answer: <b>${ansHTML(q)}</b></div></div>`);
+  record('miss',p);lockInputs();showNext('Got it → next');
+}
+function record(outcome,p){
+  const st=S.skills[q.skill];S.answered++;
+  st.tries++;
+  if(outcome==='first'){st.firstOK++;st.streak++;st.miss=0;}
+  else if(outcome==='hinted'){st.streak=0;st.miss=0;}
+  else{st.streak=0;st.miss++;
+    S.misses.push({skill:q.skill,prompt:q.prompt,given:p.text,correct:ansHTML(q)});if(S.misses.length>15)S.misses.shift();}
+  if(q.review){
+    if(outcome==='miss'){st.mastered=false;st.level=3;st.streak=0;st.miss=0;banner={cls:'down',text:`Let's brush up on ${skillName(q.skill)} — that floor is back on your list.`};}
+    else st.streak=0;
+    save();return;}
+  if(st.mastered){st.streak=0;save();return;}
+  if(st.streak>=3){
+    if(st.level<3){st.level++;st.streak=0;banner={cls:'up',text:`⬆️ Level up! You're on level ${st.level} of ${skillName(q.skill)}.`};}
+    else{st.mastered=true;st.streak=0;pendingCelebrate=q.skill;}}
+  else if(st.miss>=2&&st.level>1){st.level--;st.miss=0;st.streak=0;banner={cls:'down',text:`Let's do a few easier ones to warm up.`};}
+  save();
+}
+function renderCelebrate(id){
+  mode=null;awaitingNext=false;
+  const nu=nextUnit();const idx=SKILLS.findIndex(s=>s.id===id)+1;
+  app.innerHTML=`<div class="card center"><div class="big">🎉</div><h2>Floor ${idx} complete!</h2>
+    <p>You've got <b>${skillName(id)}</b> down. All three windows are lit.</p>
+    <div class="actions">${nu?`<button class="orange" id="go">Next floor → ${skillName(nu)}</button>`:''}<button class="secondary" id="home">See the tower</button></div></div>`;
+  const g=document.getElementById('go');if(g)g.onclick=()=>startUnit(nu);
+  document.getElementById('home').onclick=renderHome;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&awaitingNext){e.preventDefault();advance();}});
+renderHome();
+</script>
+</body>
+</html>
