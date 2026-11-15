@@ -7,6 +7,7 @@ project:
     # unlisted: copied verbatim, never rendered, so it stays out of
     # the navbar, sitemap.xml and search.json. Reachable by link only.
     - talks/
+    - fraction-tower/
 
 website:
   title: "Chad Hazlett"
