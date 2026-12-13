@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://chadhazlett.com/cv.html</loc>
-    <lastmod>2026-11-15T19:38:19.142Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chadhazlett.com/index.html</loc>
-    <lastmod>2026-11-15T19:38:19.142Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chadhazlett.com/publications.html</loc>
-    <lastmod>2026-11-15T19:38:19.143Z</lastmod>
-  </url>
-  <url>
     <loc>https://chadhazlett.com/SICSS2026/index.html</loc>
-    <lastmod>2026-11-15T19:38:19.009Z</lastmod>
+    <lastmod>2026-12-13T07:53:03.616Z</lastmod>
   </url>
   <url>
     <loc>https://chadhazlett.com/teaching.html</loc>
-    <lastmod>2026-11-15T19:38:19.194Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chadhazlett.com/software.html</loc>
-    <lastmod>2026-11-15T19:38:19.143Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chadhazlett.com/research.html</loc>
-    <lastmod>2026-11-15T19:38:19.143Z</lastmod>
+    <lastmod>2026-12-13T07:53:03.804Z</lastmod>
   </url>
   <url>
     <loc>https://chadhazlett.com/ISSM2026/index.html</loc>
-    <lastmod>2026-11-15T19:38:19.004Z</lastmod>
+    <lastmod>2026-12-13T07:53:03.611Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chadhazlett.com/publications.html</loc>
+    <lastmod>2026-12-13T07:53:03.752Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chadhazlett.com/research.html</loc>
+    <lastmod>2026-12-13T07:53:03.752Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chadhazlett.com/cv.html</loc>
+    <lastmod>2026-12-13T07:53:03.751Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chadhazlett.com/index.html</loc>
+    <lastmod>2026-12-13T07:53:03.751Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chadhazlett.com/software.html</loc>
+    <lastmod>2026-12-13T07:53:03.752Z</lastmod>
   </url>
 </urlset>
