@@ -8,7 +8,7 @@ project:
     # the navbar, sitemap.xml and search.json. Reachable by link only.
     - talks/
     - fraction-tower/
-    - jp26-c75065/
+    - japan/
 
 website:
   title: "Chad Hazlett"
