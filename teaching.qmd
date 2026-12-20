@@ -6,7 +6,28 @@ I teach graduate courses in causal inference and machine learning for the
 social sciences at UCLA, and co-lead the
 [Practical Causal Inference lab](https://practicallycausal.com).
 
-## Current courses (Spring 2026)
+## Current courses (Winter 2027)
+
+::: {.card-grid}
+
+::: {.card}
+### Stat 256 — Causality
+
+Graduate statistics course on causality: foundations of causal inference,
+identification under ignorability, instruments, sensitivity, modern
+estimation (doubly robust methods, machine-learning-based approaches),
+and open problems at the methodological frontier.
+
+[Course site →](https://chadhazlett.github.io/stat256-2027/)
+
+::: {.meta}
+UCLA Statistics • PhD
+:::
+:::
+
+:::
+
+## Previous courses (Spring 2026)
 
 ::: {.card-grid}
 
@@ -33,7 +54,7 @@ identification under ignorability, instruments, sensitivity, modern
 estimation (doubly robust methods, machine-learning-based approaches),
 and open problems at the methodological frontier.
 
-[Course site →](https://chadhazlett.github.io/stat256-2027/)
+[Course site →](https://chadhazlett.github.io/stat256-2026/)
 
 ::: {.meta}
 UCLA Statistics • PhD
